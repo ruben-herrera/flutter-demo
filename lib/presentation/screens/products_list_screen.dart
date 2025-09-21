@@ -1,9 +1,8 @@
 import 'package:app_demo/models/products.dart';
 import 'package:app_demo/providers/products_provider.dart';
-import 'package:app_demo/providers/user_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import 'package:app_demo/models/user.dart';
 
 class ProductListScreen extends StatefulWidget {
   const ProductListScreen({super.key});
@@ -25,6 +24,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(onPressed: () => context.go('/'), icon: Icon(Icons.arrow_back)),
         title: const Text('Lista de productos'),
         actions: [
           IconButton(
@@ -58,27 +58,20 @@ class _ProductListScreenState extends State<ProductListScreen> {
           if (productProvider.products.isEmpty) {
             return const Center(child: Text('No hay usuarios'));
           }
-
           return ListView.builder(
             itemCount: productProvider.products.length,
             itemBuilder: (context, index) {
               final product = productProvider.products[index];
-              return ListTile(
-                leading: CircleAvatar(
-                  child: Text(product.id.toString()),
-                ),
-                title: Text(product.title),
-                trailing: IconButton(
-                  icon: const Icon(Icons.delete),
-                  onPressed: () =>  _deleteProduct(context, product.id),
-                ),
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(10, 5, 10, 10),
+                child: _ProductCard(product),
               );
             },
           );
         },
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => _addProduct(context),
+        onPressed: () => context.go('/products/add'),
         child: const Icon(Icons.add),
       ),
     );
@@ -107,7 +100,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Eliminar producto'),
-        content: const Text('¿Estás seguro de que quieres eliminar este producto?'),
+        content: const Text(
+          '¿Estás seguro de que quieres eliminar este producto?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -124,6 +119,59 @@ class _ProductListScreenState extends State<ProductListScreen> {
             child: const Text('Eliminar'),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ProductCard extends StatelessWidget {
+  final Product _product;
+  const _ProductCard(this._product);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      child: Card(
+        elevation: 10,
+        child: Column(
+          children: [
+            Align(
+              alignment: Alignment.center,
+              child: Column(
+                children: [
+                  Text(_product.title, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Image.network(_product.thumbnail,
+                        height: 120,
+                        fit: BoxFit.cover),
+                      Column(
+                        children: [
+                          SizedBox(height: 10),
+                          Text(_product.brand),
+                          Text('\$usd ${_product.price.toString()}')
+                        ],
+                      ),
+                    ],
+                  ),
+                  Padding(
+                    padding: EdgeInsets.all(10),
+                    child: Text(_product.description, style: TextStyle(fontSize: 12),)
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      IconButton(onPressed: () => context.go('/product/${_product.id}'), icon: Icon(Icons.pageview)),
+                      IconButton(onPressed: (){}, icon: Icon(Icons.delete))
+                    ],
+                  )
+                ],
+              ),
+            )
+          ],
+        ),
       ),
     );
   }

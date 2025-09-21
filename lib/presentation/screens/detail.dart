@@ -1,6 +1,6 @@
 import 'package:app_demo/providers/products_provider.dart';
-import 'package:app_demo/providers/user_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_rating/flutter_rating.dart';
 
@@ -26,6 +26,7 @@ class _DetailScreenState extends State<DetailScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Detalle del producto'),
+        leading: IconButton(onPressed: () => context.go('/'), icon: Icon(Icons.arrow_back)),
         centerTitle: true,
       ),
       body: Consumer<ProductProvider>(
@@ -56,77 +57,29 @@ class _DetailScreenState extends State<DetailScreen> {
 
           if (productProvider.product != null) {
             final product = productProvider.product;
-            return Scaffold(
-      appBar: AppBar(
-        title: const Text('Detalle del producto'),
-        centerTitle: true,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        child: _DetailView(
-          id: product!.id,
-          mini: product.thumbnail,
-          title: product.title,
-          price: product.price,
-          category: product.category,
-          url: product.thumbnail,
-          description: product.description,
-          brand: product.brand,
-          sku: product.sku,
-          rating: product.rating,
-        ),
-      ),
-    );
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              child: _DetailView(
+                id: product!.id,
+                mini: product.thumbnail,
+                title: product.title,
+                price: product.price,
+                category: product.category,
+                url: product.thumbnail,
+                description: product.description,
+                brand: product.brand,
+                sku: product.sku,
+                rating: product.rating,
+              ),
+            );
           }
 
           return const Center(child: CircularProgressIndicator());
-          /*return ListView.builder(
-            //itemCount: productProvider.product?.id.toInt(),
-            itemBuilder: (context, index) {
-              final product = productProvider.product;
-              return ListTile(
-                leading: CircleAvatar(child: Text(product!.id.toString())),
-                title: Text(product.title),
-                subtitle: Text(product.thumbnail),
-                trailing: IconButton(
-                  icon: const Icon(Icons.delete),
-                  onPressed: () {},
-                ),
-              );
-            },
-          );*/
         },
       ),
     );
   }
 }
-/*
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Detalle del producto'),
-        centerTitle: true,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        child: _DetailView(
-          id: detail['id'],
-          mini: detail['mini'],
-          title: detail['title'],
-          price: detail['price'],
-          category: detail['category'],
-          url: detail['url'],
-          description: detail['description'],
-          brand: detail['brand'],
-          sku: detail['sku'],
-          rating: detail['rating'],
-        ),
-      ),
-    );
-  }
-}*/
-
 class _DetailView extends StatelessWidget {
   final int id;
   final String title;
@@ -156,6 +109,7 @@ class _DetailView extends StatelessWidget {
   Widget build(BuildContext context) {
     final categoria = category.toUpperCase();
     return Column(
+      mainAxisAlignment: MainAxisAlignment.start,
       children: [
         Align(
           alignment: AlignmentGeometry.topLeft,
@@ -205,6 +159,7 @@ class _DetailView extends StatelessWidget {
         ElevatedButton(
           onPressed: () {},
           child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text('Agregar'),
               SizedBox(width: 5),

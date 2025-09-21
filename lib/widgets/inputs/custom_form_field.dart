@@ -8,6 +8,7 @@ class CustomFormField extends StatelessWidget {
   final Function(String)? onChanged;
   final String? Function(String?)? validator;
   final Icon? prefixIcon;
+  final TextInputType? keyboardType;
 
   const CustomFormField({
     super.key,
@@ -17,11 +18,14 @@ class CustomFormField extends StatelessWidget {
     this.errorMessage,
     this.onChanged,
     this.validator,
-    this.prefixIcon
+    this.prefixIcon,
+    this.keyboardType,
   });
 
   @override
   Widget build(BuildContext context) {
+    final minLines = keyboardType != null ? 3 : 1;
+    final maxLines = keyboardType != null ? 6 : 1;
     final colors = Theme.of(context).colorScheme;
     final border = OutlineInputBorder(
       //borderSide: BorderSide(color: colors.primary),
@@ -31,6 +35,9 @@ class CustomFormField extends StatelessWidget {
       obscureText: obscureText,
       onChanged: onChanged,
       validator: validator,
+      keyboardType: keyboardType,
+      minLines: minLines,
+      maxLines: maxLines,
       decoration: InputDecoration(
         enabledBorder: border,
         focusedBorder: border.copyWith(
