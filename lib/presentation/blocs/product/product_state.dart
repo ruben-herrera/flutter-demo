@@ -1,6 +1,6 @@
 part of 'product_cubit.dart';
 
-enum FormStatus { invalid, valid, validating, posting }
+enum FormStatus { invalid, valid, validating, posting, failure }
 
 class ProductFormState extends Equatable {
   final FormStatus formStatus;

@@ -21,6 +21,7 @@ dev_dependencies:
     sdk: flutter
   formz: ^0.8.0
   pretty_dio_logger: ^1.4.0
+  shared_preferences: ^2.5.3
 
 flutter:
   assets:

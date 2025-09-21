@@ -9,7 +9,7 @@ class LoginScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: BlocProvider(
-        create: (context) => LoginCubit(),
+        create: (context) => LoginCubit(context: context),
         child: Center(child: const _LoginForm()),
       ),
     );
