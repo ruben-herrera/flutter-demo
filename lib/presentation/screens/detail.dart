@@ -6,7 +6,7 @@ import 'package:flutter_rating/flutter_rating.dart';
 
 class DetailScreen extends StatefulWidget {
   final String id;
-  DetailScreen({super.key, required this.id});
+  const DetailScreen({super.key, required this.id});
 
   @override
   State<DetailScreen> createState() => _DetailScreenState();

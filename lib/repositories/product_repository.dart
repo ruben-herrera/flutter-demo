@@ -1,13 +1,12 @@
 import 'package:app_demo/models/products.dart';
-import 'package:app_demo/services/api_service.dart';
 import 'package:app_demo/services/demo_service.dart';
 
 class ProductRepository {
   final DemoService _apiService = DemoService();
 
-  Future<List<Product>> getProducts() async {
+  Future<List<Product>> getProducts({int limit = 10, int skip = 0}) async {
     try {
-      final response = await _apiService.get('/products?limit=10&skip=0&select=title,price,category,thumbnail,description,rating,brand,sku');
+      final response = await _apiService.get('/products?limit=$limit&skip=$skip&select=title,price,category,thumbnail,description,rating,brand,sku');
 
       if (response.statusCode == 200) {
         final List<dynamic> data = response.data['products'];

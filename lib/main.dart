@@ -14,15 +14,10 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    /*return MaterialApp.router(
-      title: 'Bayteq demo',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme().getTheme(),
-      routerConfig: appRouter,
-    );*/
     return MultiProvider(
       providers: [ChangeNotifierProvider(create: (_) => ProductProvider())],
       child: MaterialApp.router(
+        debugShowCheckedModeBanner: false,
         title: 'Flutter Dio Demo',
         theme: ThemeData(primarySwatch: Colors.blue),
         routerConfig: appRouter,

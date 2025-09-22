@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 class AddProductScreen extends StatelessWidget {
+  const AddProductScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(

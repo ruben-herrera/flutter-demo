@@ -12,6 +12,8 @@ class ProductListScreen extends StatefulWidget {
 }
 
 class _ProductListScreenState extends State<ProductListScreen> {
+  final ScrollController _scrollController = ScrollController();
+  final double _scrollThreshold = 100.0;
   @override
   void initState() {
     super.initState();
@@ -21,25 +23,54 @@ class _ProductListScreenState extends State<ProductListScreen> {
   }
 
   @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    final maxScroll = _scrollController.position.maxScrollExtent;
+    final currentScroll = _scrollController.position.pixels;
+    
+    if (maxScroll - currentScroll <= _scrollThreshold) {
+      _loadMoreProducts();
+    }
+  }
+
+  void _loadMoreProducts() {
+    final provider = context.read<ProductProvider>();
+    if (!provider.isLoadingMore && provider.hasMore) {
+      provider.loadMoreProducts();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(onPressed: () => context.go('/'), icon: Icon(Icons.arrow_back)),
+        leading: IconButton(
+          onPressed: () => context.go('/'),
+          icon: Icon(Icons.arrow_back),
+        ),
         title: const Text('Lista de productos'),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            onPressed: () => context.read<ProductProvider>().loadProducts(),
+            onPressed: () => {
+              context.read<ProductProvider>().loadProducts(),
+              context.read<ProductProvider>().loadProducts()
+            },
           ),
         ],
       ),
       body: Consumer<ProductProvider>(
         builder: (context, productProvider, child) {
-          if (productProvider.isLoading) {
+          if (productProvider.isLoading && productProvider.products.isEmpty) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (productProvider.error != null) {
+          if (productProvider.error != null && productProvider.products.isEmpty) {
             return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -47,7 +78,10 @@ class _ProductListScreenState extends State<ProductListScreen> {
                   Text('Error: ${productProvider.error}'),
                   const SizedBox(height: 20),
                   ElevatedButton(
-                    onPressed: () => productProvider.loadProducts(),
+                    onPressed: () {
+                      productProvider.resetPagination();
+                      productProvider.loadProducts();
+                    },
                     child: const Text('Reintentar'),
                   ),
                 ],
@@ -58,21 +92,67 @@ class _ProductListScreenState extends State<ProductListScreen> {
           if (productProvider.products.isEmpty) {
             return const Center(child: Text('No hay usuarios'));
           }
-          return ListView.builder(
-            itemCount: productProvider.products.length,
-            itemBuilder: (context, index) {
-              final product = productProvider.products[index];
-              return Padding(
-                padding: const EdgeInsets.fromLTRB(10, 5, 10, 10),
-                child: _ProductCard(product),
-              );
-            },
+
+          return Center(
+            child: Container(
+              constraints: const BoxConstraints(maxWidth: 400),
+              child: ListView.builder(
+                controller: _scrollController,
+                itemCount: productProvider.hasMore 
+                    ? productProvider.products.length + 1 
+                    : productProvider.products.length,
+                itemBuilder: (context, index) {
+                  if (index >= productProvider.products.length) {
+                    return _buildLoadingIndicator(productProvider);
+                  }
+                  final product = productProvider.products[index];
+                  return Container(
+                    height: 136,
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8.0,
+                    ),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: const Color(0xFFE0E0E0)),
+                      borderRadius: BorderRadius.circular(8.0),
+                    ),
+                    padding: const EdgeInsets.all(8),
+                    child: _ProductCard(product),
+                  );
+                },
+              ),
+            ),
           );
         },
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => context.go('/products/add'),
         child: const Icon(Icons.add),
+      ),
+    );
+  }
+
+  Widget _buildLoadingIndicator(ProductProvider productProvider) {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Center(
+        child: productProvider.isLoadingMore 
+            ? const Column(
+                children: [
+                  CircularProgressIndicator(),
+                  SizedBox(height: 8),
+                  Text('Cargando más productos...'),
+                ],
+              )
+            : productProvider.hasMore 
+                ? ElevatedButton(
+                    onPressed: () => _loadMoreProducts(),
+                    child: const Text('Cargar más productos'),
+                  )
+                : const Padding(
+                    padding: EdgeInsets.all(16.0),
+                    child: Text('No hay más productos'),
+                  ),
       ),
     );
   }
@@ -130,49 +210,43 @@ class _ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      child: Card(
-        elevation: 10,
-        child: Column(
-          children: [
-            Align(
-              alignment: Alignment.center,
-              child: Column(
-                children: [
-                  Text(_product.title, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Image.network(_product.thumbnail,
-                        height: 120,
-                        fit: BoxFit.cover),
-                      Column(
-                        children: [
-                          SizedBox(height: 10),
-                          Text(_product.brand),
-                          Text('\$usd ${_product.price.toString()}')
-                        ],
-                      ),
-                    ],
-                  ),
-                  Padding(
-                    padding: EdgeInsets.all(10),
-                    child: Text(_product.description, style: TextStyle(fontSize: 12),)
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      IconButton(onPressed: () => context.go('/product/${_product.id}'), icon: Icon(Icons.pageview)),
-                      IconButton(onPressed: (){}, icon: Icon(Icons.delete))
-                    ],
-                  )
-                ],
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _product.title,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
-            )
-          ],
+              const SizedBox(height: 8),
+              Text(
+                '${_product.description}  \$usd${_product.price}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
         ),
-      ),
+        GestureDetector(
+          onTap: () {
+            context.go('/product/${_product.id}');
+          },
+          child: Container(
+            width: 100,
+            height: 100,
+            decoration: BoxDecoration(
+              color: Colors.grey,
+              borderRadius: BorderRadius.circular(8.0),
+              image: DecorationImage(image: NetworkImage(_product.thumbnail)),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

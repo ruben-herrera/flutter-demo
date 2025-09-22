@@ -1,12 +1,8 @@
 import 'package:app_demo/models/auth.dart';
 import 'package:app_demo/presentation/blocs/product/product_cubit.dart';
 import 'package:app_demo/repositories/auth_repository.dart';
-import 'package:app_demo/services/auth_service.dart';
-import 'package:app_demo/services/demo_service.dart';
-import 'package:app_demo/services/navigation_service.dart';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 

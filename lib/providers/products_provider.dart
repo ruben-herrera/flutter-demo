@@ -7,20 +7,30 @@ class ProductProvider with ChangeNotifier {
   List<Product> _products = [];
   Product? _product;
   bool _isLoading = false;
+  bool _isLoadingMore = false;
   String? _error;
+  int _currentPage = 0;
+  bool _hasMore = true;
+  final int _limit = 10;
 
   List<Product> get products => _products;
   Product? get product => _product;
   bool get isLoading => _isLoading;
+  bool get isLoadingMore => _isLoadingMore;
   String? get error => _error;
+  bool get hasMore => _hasMore;
 
   Future<void> loadProducts() async {
     _isLoading = true;
     _error = null;
+    _currentPage = 0;
+    _hasMore = true;
     notifyListeners();
 
     try {
-      _products = await _productRepository.getProducts();
+      final newProducts = await _productRepository.getProducts(limit: _limit, skip: 0);
+      _products = newProducts;
+      _hasMore = newProducts.length == _limit;
       _error = null;
     } catch (e) {
       _error = e.toString();
@@ -31,6 +41,34 @@ class ProductProvider with ChangeNotifier {
     }
   }
   
+  Future<void> loadMoreProducts() async {
+    if (_isLoadingMore || !_hasMore) return;
+    
+    _isLoadingMore = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      final nextPage = _currentPage + 1;
+      final skip = nextPage * _limit;
+      
+      final newProducts = await _productRepository.getProducts(
+        limit: _limit, 
+        skip: skip
+      );
+      
+      _products.addAll(newProducts);
+      _hasMore = newProducts.length == _limit;
+      _currentPage = nextPage;
+      _error = null;
+    } catch (e) {
+      _error = e.toString();
+      _hasMore = false;
+    } finally {
+      _isLoadingMore = false;
+      notifyListeners();
+    }
+  }
   
   // Agregar usuario
   Future<void> addProduct(Product product) async {
@@ -63,5 +101,11 @@ class ProductProvider with ChangeNotifier {
       _isLoading = false;
       notifyListeners();
     }
+  }
+
+  void resetPagination() {
+    _currentPage = 0;
+    _hasMore = true;
+    _isLoadingMore = false;
   }
 }
